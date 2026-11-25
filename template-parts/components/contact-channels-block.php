@@ -48,8 +48,7 @@ $channels_grid  = $show_instagram ? 'grid gap-6 md:grid-cols-2' : 'mx-auto grid 
 					target="_blank"
 					rel="noopener noreferrer"
 					class="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#25D366] to-[#1eb858] p-10 text-white transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-green-600/20"
-					data-gtm-event="whatsapp_click"
-					data-gtm-location="contact_section"
+					<?php echo faruk_wa_attrs( 'contato', 'contact_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
 					<div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
 					<div class="relative z-10">
@@ -72,8 +71,7 @@ $channels_grid  = $show_instagram ? 'grid gap-6 md:grid-cols-2' : 'mx-auto grid 
 						target="_blank"
 						rel="noopener noreferrer"
 						class="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sage to-sage-dark p-10 text-white transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-sage-dark/20"
-						data-gtm-event="instagram_click"
-						data-gtm-location="contact_section"
+						<?php echo faruk_track_attrs( 'social_click', 'contato', 'contact_instagram' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 					>
 						<div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-laranja/20 blur-2xl"></div>
 						<div class="relative z-10">
@@ -161,9 +159,7 @@ $channels_grid  = $show_instagram ? 'grid gap-6 md:grid-cols-2' : 'mx-auto grid 
 							<a
 								href="<?php echo faruk_resolve_link( $c['others_url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 								class="btn-primary mt-8"
-								data-gtm-event="cta_click"
-								data-gtm-location="other_formats"
-								data-gtm-item="<?php echo esc_attr( $c['others_heading'] ); ?>"
+								<?php echo faruk_link_attrs( $c['others_url'], 'outros_formatos', 'contact_other_formats' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 							>
 								<?php echo esc_html( $c['others_button'] ); ?>
 								<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

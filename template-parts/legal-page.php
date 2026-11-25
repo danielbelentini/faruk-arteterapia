@@ -33,7 +33,7 @@ get_header();
 						printf(
 							/* translators: %s: data da última atualização */
 							esc_html__( 'Última atualização: %s', 'faruk-arteterapia' ),
-							esc_html( get_the_modified_date() )
+							esc_html( faruk_date_ptbr( (int) get_post_modified_time( 'U', true ) ) )
 						);
 						?>
 					</p>

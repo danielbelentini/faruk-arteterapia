@@ -57,8 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							target="_blank"
 							rel="noopener noreferrer"
 							class="group flex items-center gap-2 text-sm text-creme/60 transition-colors hover:text-[#25D366]"
-							data-gtm-event="whatsapp_click"
-							data-gtm-location="footer"
+							<?php echo faruk_wa_attrs( 'footer', 'footer_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 						>
 							<?php faruk_the_icon( 'message-circle', 'h-4 w-4' ); ?>
 							WhatsApp
@@ -69,8 +68,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							target="_blank"
 							rel="noopener noreferrer"
 							class="group flex items-center gap-2 text-sm text-creme/60 transition-colors hover:text-laranja"
-							data-gtm-event="instagram_click"
-							data-gtm-location="footer"
+							<?php echo faruk_track_attrs( 'social_click', 'footer', 'footer_instagram' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 						>
 							<?php faruk_the_icon( 'instagram', 'h-4 w-4' ); ?>
 							Instagram
@@ -80,8 +78,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<a
 								href="<?php echo esc_url( faruk_phone_href() ); ?>"
 								class="flex items-center gap-2 text-sm text-creme/60 transition-colors hover:text-laranja"
-								data-gtm-event="phone_click"
-								data-gtm-location="footer"
 							>
 								<?php echo esc_html( faruk_phone_display() ); ?>
 							</a>
@@ -108,7 +104,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</p>
 					<p class="mt-3 text-xs leading-relaxed text-creme/50">
 						Em caso de sofrimento emocional intenso, ligue para o CVV:
-						<a href="tel:188" class="font-semibold text-creme/70 underline underline-offset-2 transition-colors hover:text-laranja" data-gtm-event="phone_click" data-gtm-location="footer">188</a>
+						<a href="tel:188" class="font-semibold text-creme/70 underline underline-offset-2 transition-colors hover:text-laranja">188</a>
 						(24 horas, gratuito).
 					</p>
 				</div>
@@ -121,10 +117,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 				<ul class="mb-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-creme/50">
 					<?php if ( $privacy_url ) : ?>
-						<li><a href="<?php echo $privacy_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="transition-colors hover:text-laranja"><?php esc_html_e( 'Política de Privacidade', 'faruk-arteterapia' ); ?></a></li>
+						<li><a href="<?php echo $privacy_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="transition-colors hover:text-laranja"<?php echo faruk_link_attrs( $privacy_url, 'footer', 'footer_privacy_policy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>><?php esc_html_e( 'Política de Privacidade', 'faruk-arteterapia' ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( $cookies_url ) : ?>
-						<li><a href="<?php echo $cookies_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="transition-colors hover:text-laranja"><?php esc_html_e( 'Política de Cookies', 'faruk-arteterapia' ); ?></a></li>
+						<li><a href="<?php echo $cookies_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="transition-colors hover:text-laranja"<?php echo faruk_link_attrs( $cookies_url, 'footer', 'footer_cookies_policy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>><?php esc_html_e( 'Política de Cookies', 'faruk-arteterapia' ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( faruk_cookie_banner_enabled() ) : ?>
 						<li><button type="button" class="transition-colors hover:text-laranja" data-cookie-settings><?php esc_html_e( 'Gerenciar cookies', 'faruk-arteterapia' ); ?></button></li>
@@ -145,8 +141,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		rel="noopener noreferrer"
 		class="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-600/30 transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-green-600/40"
 		aria-label="<?php esc_attr_e( 'Falar pelo WhatsApp', 'faruk-arteterapia' ); ?>"
-		data-gtm-event="whatsapp_click"
-		data-gtm-location="floating_button"
+		<?php echo faruk_wa_attrs( 'floating_button', 'floating_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 	>
 		<?php faruk_the_icon( 'message-circle', 'h-7 w-7' ); ?>
 		<span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-20 motion-reduce:animate-none" aria-hidden="true"></span>

@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<header id="site-header" class="fixed inset-x-0 top-0 z-50 bg-creme/80 backdrop-blur-sm transition-all duration-500">
 		<div class="mx-auto box-content flex max-w-8xl items-center justify-between px-6 py-4 md:px-12 lg:px-16">
 
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="transition-transform hover:scale-105" aria-label="<?php esc_attr_e( 'Faruk — Arteterapia Junguiana, página inicial', 'faruk-arteterapia' ); ?>">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="transition-transform hover:scale-105" <?php echo faruk_track_attrs( 'navigation_click', 'header', 'header_logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?> aria-label="<?php esc_attr_e( 'Faruk — Arteterapia Junguiana, página inicial', 'faruk-arteterapia' ); ?>">
 				<?php
 				get_template_part(
 					'template-parts/components/brand-logo',
@@ -52,8 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					target="_blank"
 					rel="noopener noreferrer"
 					class="hidden items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#1eb858] hover:shadow-lg hover:shadow-green-600/25 sm:inline-flex"
-					data-gtm-event="whatsapp_click"
-					data-gtm-location="header"
+					<?php echo faruk_wa_attrs( 'header', 'header_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
 					<?php faruk_the_icon( 'message-circle', 'h-4 w-4' ); ?>
 					WhatsApp
@@ -84,8 +83,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					target="_blank"
 					rel="noopener noreferrer"
 					class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white"
-					data-gtm-event="whatsapp_click"
-					data-gtm-location="header_mobile"
+					<?php echo faruk_wa_attrs( 'header', 'header_mobile_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
 					<?php faruk_the_icon( 'message-circle', 'h-4 w-4' ); ?>
 					<?php esc_html_e( 'Fale pelo WhatsApp', 'faruk-arteterapia' ); ?>

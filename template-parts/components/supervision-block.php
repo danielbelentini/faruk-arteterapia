@@ -99,10 +99,7 @@ $text_class = $image_left ? '' : ' lg:order-first';
 					href="<?php echo faruk_resolve_link( $url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 					<?php echo 0 === strpos( trim( $url ), 'http' ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
 					class="btn-secondary mt-8"
-					data-gtm-event="form_lead_click"
-					data-gtm-location="supervision"
-					data-gtm-lead-type="supervision"
-					data-gtm-item="<?php echo esc_attr( $text['heading'] ); ?>"
+					<?php echo faruk_link_attrs( $url, 'supervisao', 'supervision_cta' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
 					<?php echo esc_html( $text['button'] ); ?>
 					<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

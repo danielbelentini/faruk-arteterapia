@@ -46,8 +46,6 @@ $extra = ! empty( $attributes['className'] ) ? ' ' . $attributes['className'] : 
 				<a
 					href="#<?php echo esc_attr( $item['target'] ); ?>"
 					class="group flex items-center gap-2 text-sm font-semibold text-marrom/70 transition-colors hover:text-terracota"
-					data-gtm-event="anchor_nav_click"
-					data-gtm-location="anchor_nav"
 				>
 					<span class="text-terracota-light"><?php faruk_the_icon( $item['icon'], 'h-4 w-4' ); ?></span>
 					<?php echo esc_html( $item['label'] ); ?>

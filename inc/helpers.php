@@ -23,16 +23,74 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function faruk_option( string $key, string $default = '' ): string {
+	$value = null;
+
 	if ( function_exists( 'carbon_get_theme_option' ) ) {
 		$value = carbon_get_theme_option( $key );
+	}
 
-		if ( is_string( $value ) && '' !== trim( $value ) ) {
-			return trim( $value );
-		}
+	// Plano B: lê direto da tabela de opções (o Carbon Fields grava com "_" na frente).
+	if ( ! is_scalar( $value ) || '' === trim( (string) $value ) ) {
+		$value = get_option( '_' . $key, '' );
+	}
+
+	if ( is_scalar( $value ) && '' !== trim( (string) $value ) ) {
+		return trim( (string) $value );
 	}
 
 	return $default;
 }
+
+/**
+ * Formata uma data em português do Brasil (ex.: "25 de novembro de 2026"),
+ * independentemente do idioma configurado no WordPress.
+ *
+ * @param int|null $timestamp Timestamp Unix. Padrão: agora.
+ */
+function faruk_date_ptbr( ?int $timestamp = null ): string {
+	$meses = array(
+		1  => 'janeiro',
+		2  => 'fevereiro',
+		3  => 'março',
+		4  => 'abril',
+		5  => 'maio',
+		6  => 'junho',
+		7  => 'julho',
+		8  => 'agosto',
+		9  => 'setembro',
+		10 => 'outubro',
+		11 => 'novembro',
+		12 => 'dezembro',
+	);
+
+	$timestamp = $timestamp ?? time();
+
+	return sprintf(
+		'%d de %s de %d',
+		(int) wp_date( 'j', $timestamp ),
+		$meses[ (int) wp_date( 'n', $timestamp ) ],
+		(int) wp_date( 'Y', $timestamp )
+	);
+}
+
+/**
+ * Limpa caches de página (LiteSpeed, WP Rocket, W3TC, WP Super Cache) ao salvar
+ * o painel "Configurações do site", para o rodapé refletir o novo valor.
+ */
+function faruk_purge_cache_on_options_save(): void {
+	do_action( 'litespeed_purge_all' );
+
+	if ( function_exists( 'rocket_clean_domain' ) ) {
+		rocket_clean_domain();
+	}
+	if ( function_exists( 'w3tc_flush_all' ) ) {
+		w3tc_flush_all();
+	}
+	if ( function_exists( 'wp_cache_clear_cache' ) ) {
+		wp_cache_clear_cache();
+	}
+}
+add_action( 'carbon_fields_theme_options_container_saved', 'faruk_purge_cache_on_options_save' );
 
 /**
  * URL do WhatsApp. O padrão é um placeholder (igual ao protótipo).
@@ -329,12 +387,46 @@ function faruk_nav_list_classes( string $variant ): string {
 }
 
 /**
- * Valor de link_location do GTM para cada variante do menu.
+ * Rastreamento dos menus: section_name e prefixo do button_name por variante.
+ * O button_name completo é "<prefixo>_menu_<destino>" (ver faruk_nav_button()),
+ * ex.: header_menu_sobre, header_mobile_menu_sobre, footer_menu_sobre.
  *
  * @param string $variant 'desktop', 'mobile' ou 'footer'.
+ * @return array{section:string,prefix:string}
  */
-function faruk_nav_location( string $variant ): string {
-	return 'footer' === $variant ? 'footer_nav' : 'header_nav';
+function faruk_nav_tracking( string $variant ): array {
+	switch ( $variant ) {
+		case 'footer':
+			return array(
+				'section' => 'footer',
+				'prefix'  => 'footer',
+			);
+		case 'mobile':
+			return array(
+				'section' => 'header',
+				'prefix'  => 'header_mobile',
+			);
+		case 'desktop':
+		default:
+			return array(
+				'section' => 'header',
+				'prefix'  => 'header',
+			);
+	}
+}
+
+/**
+ * button_name estável de um item de menu, derivado do destino do link
+ * (e não de IDs do WordPress, que mudam entre ambientes).
+ *
+ * @param string $variant 'desktop', 'mobile' ou 'footer'.
+ * @param string $url     URL do item.
+ * @param string $title   Texto do item (só se não houver destino utilizável).
+ */
+function faruk_nav_button( string $variant, string $url, string $title = '' ): string {
+	$tracking = faruk_nav_tracking( $variant );
+
+	return $tracking['prefix'] . '_menu_' . faruk_track_url_slug( $url, $title );
 }
 
 /**
@@ -365,11 +457,11 @@ function faruk_nav( string $variant = 'desktop' ): void {
 
 	foreach ( faruk_default_nav_items() as $item ) {
 		printf(
-			'<li><a href="%1$s" class="%2$s"%3$s data-gtm-event="nav_click" data-gtm-location="%4$s">%5$s</a></li>',
+			'<li><a href="%1$s" class="%2$s"%3$s%4$s>%5$s</a></li>',
 			esc_url( $item['url'] ),
 			esc_attr( faruk_nav_link_classes( $variant, $item['current'] ) ),
 			$item['current'] ? ' aria-current="page"' : '',
-			esc_attr( faruk_nav_location( $variant ) ),
+			faruk_link_attrs( $item['url'], faruk_nav_tracking( $variant )['section'], faruk_nav_button( $variant, $item['url'], $item['label'] ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html().
 			esc_html( $item['label'] )
 		);
 	}
@@ -392,9 +484,16 @@ function faruk_nav_link_attributes( array $atts, $item, $args ): array {
 		$atts['aria-current'] = 'page';
 	}
 
-	// Rastreamento (GTM): clique no menu.
-	$atts['data-gtm-event']    = 'nav_click';
-	$atts['data-gtm-location'] = faruk_nav_location( $args->faruk_variant );
+	// Rastreamento (dataLayer): clique no menu. O nome do botão vem do destino.
+	$href = isset( $atts['href'] ) ? (string) $atts['href'] : '';
+	$atts = array_merge(
+		$atts,
+		faruk_link_atts(
+			$href,
+			faruk_nav_tracking( $args->faruk_variant )['section'],
+			faruk_nav_button( $args->faruk_variant, $href, isset( $item->title ) ? (string) $item->title : '' )
+		)
+	);
 
 	return $atts;
 }

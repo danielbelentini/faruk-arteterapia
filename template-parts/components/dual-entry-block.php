@@ -62,9 +62,7 @@ $extra_class = ! empty( $attributes['className'] ) ? ' ' . $attributes['classNam
 					<a
 						href="<?php echo faruk_resolve_link( $content['card1_link_url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 						class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-terracota transition-all hover:gap-3"
-						data-gtm-event="cta_click"
-						data-gtm-location="dual_entry"
-						data-gtm-item="<?php echo esc_attr( $content['card1_title'] ); ?>"
+						<?php echo faruk_link_attrs( $content['card1_link_url'], 'dual_entry', 'dual_entry_card_1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 					>
 						<?php echo esc_html( $content['card1_link_text'] ); ?>
 						<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>
@@ -91,9 +89,7 @@ $extra_class = ! empty( $attributes['className'] ) ? ' ' . $attributes['classNam
 					<a
 						href="<?php echo faruk_resolve_link( $content['card2_link_url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 						class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-sage transition-all hover:gap-3"
-						data-gtm-event="cta_click"
-						data-gtm-location="dual_entry"
-						data-gtm-item="<?php echo esc_attr( $content['card2_title'] ); ?>"
+						<?php echo faruk_link_attrs( $content['card2_link_url'], 'dual_entry', 'dual_entry_card_2' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 					>
 						<?php echo esc_html( $content['card2_link_text'] ); ?>
 						<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

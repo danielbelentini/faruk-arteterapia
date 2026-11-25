@@ -26,7 +26,7 @@ O código foi escrito sem execução em WordPress (não havia PHP no ambiente de
 ## D. Rastreamento e LGPD
 - [ ] Com o ID do GTM preenchido, o contêiner carrega (aba Rede do navegador).
 - [ ] Console do navegador: `dataLayer` mostra `gtag('consent','default', ... 'denied')`.
-- [ ] Cliques enviam o evento certo (veja `docs/gtm-taxonomia.md`); `faq_toggle` só ao abrir.
+- [ ] Cliques enviam o evento certo (`whatsapp_click`, `navigation_click`, `social_click`) com os 5 parâmetros (veja `docs/gtm-taxonomia.md`); âncora da mesma página, `mailto:` e `tel:` não geram evento.
 - [ ] Banner aparece na primeira visita; "Aceitar" envia `cookie_consent_granted`; recarregar não mostra o banner de novo.
 - [ ] "Apenas essenciais" mantém `denied`; "Gerenciar cookies" no rodapé reabre o banner.
 - [ ] GTM Preview (modo de visualização) confirma os acionadores.

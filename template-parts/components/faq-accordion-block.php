@@ -75,9 +75,6 @@ $uid     = wp_unique_id( 'faq-' );
 							aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
 							aria-controls="<?php echo esc_attr( $panel ); ?>"
 							data-faq-trigger
-							data-gtm-event="faq_toggle"
-							data-gtm-location="faq"
-							data-gtm-item="<?php echo esc_attr( $item['question'] ); ?>"
 						>
 							<span class="text-base font-semibold text-marrom transition-colors group-data-[open=true]:text-terracota-dark">
 								<?php echo esc_html( $item['question'] ); ?>

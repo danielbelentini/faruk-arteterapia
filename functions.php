@@ -16,11 +16,14 @@ define( 'FARUK_URI', get_template_directory_uri() );
 /*
  * Inclusões do tema.
  * A ordem importa: o Carbon Fields é inicializado primeiro; os helpers
- * (opções, GTM, navegação) e os ícones são carregados em seguida.
+ * (opções, GTM, navegação), os ícones e o rastreamento (dataLayer) são
+ * carregados em seguida.
  */
 require_once FARUK_DIR . '/inc/carbon-fields.php';
 require_once FARUK_DIR . '/inc/helpers.php';
 require_once FARUK_DIR . '/inc/icons.php';
+require_once FARUK_DIR . '/inc/tracking.php';
+require_once FARUK_DIR . '/inc/head-meta.php';
 
 /**
  * Suporte do tema e localizações de menu.

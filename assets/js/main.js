@@ -9,7 +9,7 @@
  * Módulos:
  *   1. Cabeçalho ao rolar
  *   2. Menu mobile
- *   3. dataLayer (GTM): delegação de cliques com data-gtm-*
+ *   3. (reservado: o rastreamento de cliques fica em assets/js/tracking.js)
  *   4. FAQ (accordion)
  *   5. Banner de cookies / Google Consent Mode v2 (LGPD)
  *   6. Botão "voltar ao topo"
@@ -132,71 +132,6 @@
 				setMenu( false );
 			}
 		} );
-	} );
-
-	/* ------------------------------------------------------------
-	 * 3. dataLayer (Google Tag Manager)
-	 *
-	 * Um único ouvinte no documento (delegação) cobre qualquer elemento
-	 * com data-gtm-event. Atributos aceitos:
-	 *
-	 *   data-gtm-event      nome do evento      (obrigatório)
-	 *   data-gtm-location   -> link_location    (onde está o elemento)
-	 *   data-gtm-text       -> link_text        (opcional; padrão: texto visível)
-	 *   data-gtm-item       -> item_name        (opcional; ex.: nome do projeto)
-	 *   data-gtm-lead-type  -> lead_type        (opcional; ex.: school, company)
-	 *
-	 * Enviado ao dataLayer:
-	 *   { event, link_location, link_text, link_url, [item_name], [lead_type] }
-	 *
-	 * Eventos oficiais: whatsapp_click, instagram_click, form_lead_click,
-	 * cta_click, anchor_nav_click, nav_click, faq_toggle, phone_click.
-	 *
-	 * Usa a fase de captura para ler o estado ANTES de outros scripts
-	 * alterarem o elemento: assim "faq_toggle" dispara só ao ABRIR
-	 * (aria-expanded="false" no momento do clique).
-	 * ---------------------------------------------------------- */
-	safe( function () {
-		function cleanText( value ) {
-			return String( value || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 100 );
-		}
-
-		document.addEventListener(
-			'click',
-			function ( event ) {
-				var el = event.target.closest ? event.target.closest( '[data-gtm-event]' ) : null;
-
-				if ( ! el || el.disabled || el.getAttribute( 'aria-disabled' ) === 'true' ) {
-					return;
-				}
-
-				// Botões de abrir/fechar: só conta quando está fechado (vai abrir).
-				if ( el.getAttribute( 'aria-expanded' ) === 'true' ) {
-					return;
-				}
-
-				var payload = {
-					event: el.getAttribute( 'data-gtm-event' ),
-					link_location: el.getAttribute( 'data-gtm-location' ) || '',
-					link_text: cleanText( el.getAttribute( 'data-gtm-text' ) || el.textContent ),
-					link_url: el.href || '',
-				};
-
-				var item = el.getAttribute( 'data-gtm-item' );
-				var leadType = el.getAttribute( 'data-gtm-lead-type' );
-
-				if ( item ) {
-					payload.item_name = cleanText( item );
-				}
-
-				if ( leadType ) {
-					payload.lead_type = leadType;
-				}
-
-				window.dataLayer.push( payload );
-			},
-			true
-		);
 	} );
 
 	/* ------------------------------------------------------------

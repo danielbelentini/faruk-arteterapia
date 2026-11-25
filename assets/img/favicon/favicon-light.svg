@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  
+  <g transform="translate(100 100) scale(1.32) translate(-100 -100)">
+  <g transform="rotate(0 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#A94A2A" opacity="1"/></g>
+  <g transform="rotate(45 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#546A4B" opacity="0.9"/></g>
+  <g transform="rotate(90 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#A94A2A" opacity="1"/></g>
+  <g transform="rotate(135 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#546A4B" opacity="0.9"/></g>
+  <g transform="rotate(180 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#A94A2A" opacity="1"/></g>
+  <g transform="rotate(225 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#546A4B" opacity="0.9"/></g>
+  <g transform="rotate(270 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#A94A2A" opacity="1"/></g>
+  <g transform="rotate(315 100 100)"><path d="M 100 82 C 78 65, 82 32, 100 24 C 118 32, 122 65, 100 82 Z" fill="#546A4B" opacity="0.9"/></g>
+  <circle cx="100" cy="100" r="18" fill="#A94A2A"/>
+  <circle cx="100" cy="100" r="11" fill="#F7B267"/>
+  <circle cx="100" cy="100" r="5.5" fill="#FEE9D6"/>
+  </g>
+</svg>

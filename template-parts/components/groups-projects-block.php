@@ -178,10 +178,7 @@ $extra           = ! empty( $attributes['className'] ) ? ' ' . $attributes['clas
 								href="<?php echo $cta_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 								<?php echo $is_extern ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
 								class="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-terracota-dark hover:shadow-lg hover:shadow-terracota/25"
-								data-gtm-event="form_lead_click"
-								data-gtm-location="groups_projects"
-								data-gtm-lead-type="project_signup"
-								data-gtm-item="<?php echo esc_attr( $item['title'] ); ?>"
+								<?php echo faruk_link_attrs( $item['cta_url'], 'grupos', 'groups_project_' . ( $index + 1 ) . '_signup' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 							>
 								<?php echo esc_html( $item['cta_label'] ); ?>
 								<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>
@@ -218,8 +215,7 @@ $extra           = ! empty( $attributes['className'] ) ? ' ' . $attributes['clas
 					target="_blank"
 					rel="noopener noreferrer"
 					class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-terracota transition-all hover:gap-3"
-					data-gtm-event="whatsapp_click"
-					data-gtm-location="groups_waitlist"
+					<?php echo faruk_wa_attrs( 'grupos', 'groups_waitlist_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
 					<?php echo esc_html( $text['disclaimer_cta'] ); ?>
 					<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

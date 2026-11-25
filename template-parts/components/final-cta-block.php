@@ -43,8 +43,7 @@ $extra = ! empty( $attributes['className'] ) ? ' ' . $attributes['className'] : 
 			target="_blank"
 			rel="noopener noreferrer"
 			class="mt-8 inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1eb858] hover:shadow-xl hover:shadow-green-600/30"
-			data-gtm-event="whatsapp_click"
-			data-gtm-location="final_cta"
+			<?php echo faruk_wa_attrs( 'cta_final', 'final_cta_whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 		>
 			<?php faruk_the_icon( 'message-circle', 'h-5 w-5' ); ?>
 			<?php echo esc_html( $c['button'] ); ?>

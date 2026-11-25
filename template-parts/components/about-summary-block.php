@@ -76,8 +76,7 @@ $paragraphs = preg_split( '/\R{2,}/', trim( $c['bio_text'] ) );
 					<a
 						href="<?php echo faruk_resolve_link( $c['btn_url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 						class="btn-secondary mt-8"
-						data-gtm-event="cta_click"
-						data-gtm-location="about_summary"
+						<?php echo faruk_link_attrs( $c['btn_url'], 'sobre', 'about_summary_cta' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 					>
 						<?php echo esc_html( $c['btn_text'] ); ?>
 						<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

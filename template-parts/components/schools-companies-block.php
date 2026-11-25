@@ -85,9 +85,7 @@ $extra      = ! empty( $attributes['className'] ) ? ' ' . $attributes['className
 			<?php foreach ( $items as $index => $item ) : ?>
 				<?php
 				$theme  = $themes[ $index % count( $themes ) ];
-				$topics    = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $item['topics'] ) ) );
-				// lead_type do GTM, conforme o ícone do card (capelo = escola, prédio = empresa).
-				$lead_type = 'graduation-cap' === $item['icon'] ? 'school' : ( 'building-2' === $item['icon'] ? 'company' : 'institution' );
+				$topics = array_filter( array_map( 'trim', preg_split( '/\R/', (string) $item['topics'] ) ) );
 				?>
 				<div class="group relative overflow-hidden rounded-[2rem] bg-white p-10 ring-1 ring-marrom/5 transition-all duration-500 hover:shadow-xl hover:shadow-terracota-dark/5">
 					<div class="absolute -right-12 -top-12 h-40 w-40 rounded-full blur-2xl <?php echo esc_attr( $theme['blob'] ); ?>"></div>
@@ -118,10 +116,7 @@ $extra      = ! empty( $attributes['className'] ) ? ' ' . $attributes['className
 								href="<?php echo faruk_resolve_link( $item['url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_resolve_link(). ?>"
 								<?php echo 0 === strpos( trim( $item['url'] ), 'http' ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
 								class="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all hover:shadow-lg <?php echo esc_attr( $theme['btn'] ); ?>"
-								data-gtm-event="form_lead_click"
-								data-gtm-location="schools_companies"
-								data-gtm-lead-type="<?php echo esc_attr( $lead_type ); ?>"
-								data-gtm-item="<?php echo esc_attr( $item['title'] ); ?>"
+								<?php echo faruk_link_attrs( $item['url'], 'escolas_empresas', 'schools_companies_' . ( $index + 1 ) . '_cta' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 							>
 								<?php echo esc_html( $item['button'] ); ?>
 								<?php faruk_the_icon( 'arrow-right', 'h-4 w-4' ); ?>

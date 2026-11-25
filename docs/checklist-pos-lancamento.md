@@ -12,7 +12,7 @@
 1. Crie o contêiner **Web** em tagmanager.google.com e copie o ID `GTM-XXXXXXX`.
 2. No WordPress: **Configurações do site → Rastreamento →** cole o ID e salve.
 3. Confira no código-fonte do site: o script do GTM no `<head>` e o `noscript` logo após o `<body>`.
-4. No GTM, crie acionadores do tipo **Evento personalizado** para cada evento (`whatsapp_click`, `instagram_click`, `form_lead_click`, `cta_click`, `anchor_nav_click`, `nav_click`, `faq_toggle`, `phone_click`) e variáveis de camada de dados para `link_location`, `link_text`, `link_url`, `item_name` e `lead_type` (veja `docs/gtm-taxonomia.md`).
+4. No GTM, crie acionadores do tipo **Evento personalizado** para os três eventos (`whatsapp_click`, `navigation_click`, `social_click`) e variáveis de camada de dados para `page_name`, `section_name`, `button_name`, `button_label` e `link_url` (veja `docs/gtm-taxonomia.md` e `docs/gtm-ga4-passo-a-passo.md`).
 5. Use o **Modo de visualização** do GTM para testar cada clique antes de publicar o contêiner.
 
 ## 3. Consent Mode v2 no GTM

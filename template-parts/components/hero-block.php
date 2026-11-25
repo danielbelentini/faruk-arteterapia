@@ -71,10 +71,10 @@ $extra_class    = ! empty( $attributes['className'] ) ? ' ' . $attributes['class
 
 				if ( 'whatsapp' === $cta_type ) {
 					$cta_href  = faruk_whatsapp_url();
-					$cta_event = 'whatsapp_click';
+					$cta_attrs = faruk_wa_attrs( 'hero', 'hero_slide_' . ( $index + 1 ) . '_whatsapp' );
 				} else {
 					$cta_href  = faruk_resolve_link( isset( $slide['cta_url'] ) ? (string) $slide['cta_url'] : '' );
-					$cta_event = 'cta_click';
+					$cta_attrs = faruk_link_attrs( $cta_href, 'hero', 'hero_slide_' . ( $index + 1 ) . '_cta' );
 				}
 
 				// Só o primeiro slide leva o H1 da página; os demais são H2.
@@ -150,9 +150,7 @@ $extra_class    = ! empty( $attributes['className'] ) ? ' ' . $attributes['class
 									href="<?php echo $cta_href; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado (faruk_whatsapp_url / faruk_resolve_link). ?>"
 									<?php echo 'whatsapp' === $cta_type ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
 									class="<?php echo $cta_green ? 'bg-[#25D366] hover:bg-[#1eb858] hover:shadow-green-600/30' : 'bg-terracota-light hover:bg-terracota hover:shadow-terracota/30'; ?> mt-8 inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-semibold text-white transition-all duration-300 [animation-delay:200ms] hover:-translate-y-0.5 hover:shadow-xl group-[.swiper-slide-active]:animate-fade-in-up motion-reduce:animate-none"
-									data-gtm-event="<?php echo esc_attr( $cta_event ); ?>"
-									data-gtm-location="hero"
-									data-gtm-item="<?php echo esc_attr( $title ); ?>"
+									<?php echo $cta_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 								>
 									<?php if ( 'whatsapp' === $cta_type ) : ?>
 										<?php faruk_the_icon( 'message-circle', 'h-5 w-5' ); ?>

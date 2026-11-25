@@ -14,7 +14,7 @@ Tema WordPress sob medida para o site de **Faruk, Arteterapeuta e Analista Jungu
 | Ícones | Lucide, SVG inline | `inc/icons.php` (sem biblioteca no navegador) |
 | Carrosséis | Swiper.js local | `assets/vendor/swiper/`, carregado só onde há o bloco |
 | Fontes | `.woff2` hospedadas no tema | Cormorant Garamond e Outfit (sem Google Fonts) |
-| Rastreamento | GTM + dataLayer | Taxonomia em `docs/gtm-taxonomia.md` |
+| Rastreamento | dataLayer (padrão D.R.A.) + GTM | `assets/js/tracking.js`, `inc/tracking.php`; taxonomia em `docs/gtm-taxonomia.md` |
 | Privacidade | Banner de cookies + Google Consent Mode v2 | LGPD; padrão "negado" até o aceite |
 
 Princípios: leve (JavaScript global mínimo), acessível (foco visível, `aria-*`, "reduzir movimento") e editável (todo texto dos blocos é editável no Gutenberg; campos vazios usam textos provisórios).
@@ -34,14 +34,19 @@ faruk-arteterapia/
 ├── package.json / composer.json
 ├── assets/
 │   ├── css/input.css         Fonte do Tailwind  →  main.css (gerado)
-│   ├── js/main.js            JS global (menu, GTM, FAQ, consentimento)
+│   ├── js/main.js            JS global (menu, FAQ, consentimento)
+│   ├── js/tracking.js        Rastreamento: único listener de cliques (dataLayer)
 │   ├── js/hero-carousel.js   Carrossel do Hero (só onde há o bloco)
 │   ├── js/testimonials-carousel.js
 │   ├── fonts/                4 arquivos .woff2 (você adiciona)
+│   ├── img/favicon/          Favicons claro/escuro (SVG, PNG, ICO) e manifest
+│   ├── img/social/og-image.png   Imagem de compartilhamento 1200×630
 │   └── vendor/swiper/        Gerado por "npm install"
 ├── inc/
 │   ├── carbon-fields.php     Opções do tema + registro dos blocos
 │   ├── helpers.php           Opções, GTM/Consent Mode, menus
+│   ├── tracking.php          Carrega tracking.js + atributos de marcação (data-wa-*, data-track-*)
+│   ├── head-meta.php         Favicons (claro/escuro) e Open Graph/Twitter Card
 │   └── icons.php             Ícones Lucide (SVG inline)
 ├── template-parts/
 │   ├── legal-page.php
@@ -92,9 +97,34 @@ Regras do Tailwind neste tema:
 
 ## 5. Rastreamento e privacidade
 
-- Eventos oficiais e parâmetros: `docs/gtm-taxonomia.md`.
-- Estado padrão do Consent Mode v2: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied`. O aceite no banner atualiza para `granted` e envia `cookie_consent_granted`.
+### dataLayer (padrão D.R.A. Seguros)
+
+O site usa **três eventos** — `whatsapp_click`, `navigation_click` e `social_click` — sempre com **cinco parâmetros**: `page_name`, `section_name`, `button_name`, `button_label` e `link_url`. É o mesmo padrão da D.R.A. Seguros e do Coach Kenpachi; não crie eventos nem parâmetros novos.
+
+- **Um único listener** por delegação: `assets/js/tracking.js` (carregado por `inc/tracking.php`). Não há listeners por botão.
+- O JavaScript funciona **sem o GTM** instalado; o dataLayer é preenchido de qualquer forma.
+- `page_name` vem da URL no momento do clique; `button_label` é o texto visível (ou o `aria-label`, se o elemento não tiver texto); `link_url` é o `href` completo, com UTMs.
+- Âncoras da mesma página, `mailto:`, `tel:` e links sem marcação não geram evento. Clique do meio conta uma vez; clique direito não conta.
+
+**Marcação dos elementos**
+
+| Caso | Atributos |
+|---|---|
+| WhatsApp | `data-wa-section`, `data-wa-button` |
+| Navegação / rede social | `data-track-event` (`navigation_click` ou `social_click`), `data-track-section`, `data-track-button` |
+
+**Para rastrear um novo elemento**, basta marcar o link — nos templates, com `faruk_wa_attrs()`, `faruk_track_attrs()` ou `faruk_link_attrs()` (`inc/tracking.php`). Não é preciso mexer em JavaScript. Detalhes, convenção de nomes e exemplos: `docs/gtm-taxonomia.md`. Lista de todos os elementos: `docs/elementos-rastreados.md`. Passo a passo de GTM/GA4 (para quando houver ambiente de homologação): `docs/gtm-ga4-passo-a-passo.md`.
+
+### Privacidade (inalterado)
+
+- Estado padrão do Consent Mode v2: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied`. O aceite no banner atualiza para `granted` e envia `cookie_consent_granted`. Essa parte **não faz parte** do padrão de rastreamento e será revisada em etapa própria.
 - O banner é exibido por JavaScript (compatível com cache de página).
+
+### Favicons e imagem de compartilhamento
+
+- `inc/head-meta.php` imprime os favicons (versões para navegador **claro** e **escuro**, via `prefers-color-scheme`) e as tags Open Graph/Twitter Card. O ícone do site do Customizer do WordPress fica desativado no front-end, para não duplicar.
+- As tags Open Graph/Twitter não são impressas se um plugin de SEO conhecido (Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework) estiver ativo.
+- Imagem de compartilhamento: `assets/img/social/og-image.png` (1200×630). Os scrapers (WhatsApp, Facebook, LinkedIn) só conseguem lê-la com o site publicado.
 
 ## 6. Fluxo de trabalho e documentação
 
@@ -102,6 +132,7 @@ Regras do Tailwind neste tema:
 2. Roteiro de testes: `docs/roteiro-de-testes.md`
 3. Publicação: `docs/deploy-hostinger.md`
 4. Depois do lançamento: `docs/checklist-pos-lancamento.md`
+5. GTM e GA4 (quando houver homologação): `docs/gtm-ga4-passo-a-passo.md`
 
 ## 7. Pendências conhecidas
 
@@ -110,7 +141,6 @@ Regras do Tailwind neste tema:
 - Links dos Google Forms (com UTM) nos botões de inscrição, escolas, empresas e supervisão.
 - Conteúdo jurídico das páginas de Privacidade e Cookies (revisão profissional).
 - Comparar os ícones de `inc/icons.php` com a biblioteca Lucide (foram escritos manualmente).
-- Favicons gerados a partir da mandala.
 
 ## Licença
 

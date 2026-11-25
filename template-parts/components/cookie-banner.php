@@ -30,13 +30,13 @@ $cookies_url = faruk_legal_url( 'cookies' );
 		<p class="flex-1 text-sm leading-relaxed text-creme/80">
 			<?php esc_html_e( 'Usamos cookies essenciais para o site funcionar e, com a sua permissão, cookies de medição para entender como ele é usado e melhorá-lo.', 'faruk-arteterapia' ); ?>
 			<?php if ( $privacy_url ) : ?>
-				<a href="<?php echo $privacy_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="whitespace-nowrap font-medium text-laranja underline underline-offset-2 hover:text-laranja-light">
+				<a href="<?php echo $privacy_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="whitespace-nowrap font-medium text-laranja underline underline-offset-2 hover:text-laranja-light"<?php echo faruk_link_attrs( $privacy_url, 'cookie_banner', 'cookie_banner_privacy_policy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>>
 					<?php esc_html_e( 'Política de Privacidade', 'faruk-arteterapia' ); ?>
 				</a>
 			<?php endif; ?>
 			<?php if ( $cookies_url ) : ?>
 				<span aria-hidden="true">·</span>
-				<a href="<?php echo $cookies_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="whitespace-nowrap font-medium text-laranja underline underline-offset-2 hover:text-laranja-light">
+				<a href="<?php echo $cookies_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="whitespace-nowrap font-medium text-laranja underline underline-offset-2 hover:text-laranja-light"<?php echo faruk_link_attrs( $cookies_url, 'cookie_banner', 'cookie_banner_cookies_policy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>>
 					<?php esc_html_e( 'Política de Cookies', 'faruk-arteterapia' ); ?>
 				</a>
 			<?php endif; ?>

@@ -34,11 +34,13 @@ $show_cta = false;
 if ( 'whatsapp' === $cta_type ) {
 	$show_cta  = true;
 	$cta_href  = faruk_whatsapp_url();
-	$cta_event = 'whatsapp_click';
+	$cta_kind  = 'whatsapp';
+	$cta_attrs = faruk_wa_attrs( 'hero', 'hero_whatsapp' );
 } elseif ( 'link' === $cta_type && ! empty( $fields['cta_url'] ) ) {
 	$show_cta  = true;
 	$cta_href  = faruk_resolve_link( (string) $fields['cta_url'] );
-	$cta_event = 'cta_click';
+	$cta_kind  = 'link';
+	$cta_attrs = faruk_link_attrs( $cta_href, 'hero', 'hero_cta' );
 }
 
 $title_lines = preg_split( '/\R/', trim( $c['title'] ) );
@@ -93,13 +95,11 @@ $title_lines = preg_split( '/\R/', trim( $c['title'] ) );
 			<?php if ( $show_cta ) : ?>
 				<a
 					href="<?php echo $cta_href; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado (faruk_whatsapp_url / faruk_resolve_link). ?>"
-					<?php echo 'whatsapp_click' === $cta_event ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
-					class="<?php echo 'whatsapp_click' === $cta_event ? 'bg-[#25D366] hover:bg-[#1eb858] hover:shadow-green-600/30' : 'bg-terracota-light hover:bg-terracota hover:shadow-terracota/30'; ?> mt-8 inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
-					data-gtm-event="<?php echo esc_attr( $cta_event ); ?>"
-					data-gtm-location="internal_hero"
-					data-gtm-item="<?php echo esc_attr( $c['title'] ); ?>"
+					<?php echo 'whatsapp' === $cta_kind ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+					class="<?php echo 'whatsapp' === $cta_kind ? 'bg-[#25D366] hover:bg-[#1eb858] hover:shadow-green-600/30' : 'bg-terracota-light hover:bg-terracota hover:shadow-terracota/30'; ?> mt-8 inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+					<?php echo $cta_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>
 				>
-					<?php if ( 'whatsapp_click' === $cta_event ) : ?>
+					<?php if ( 'whatsapp' === $cta_kind ) : ?>
 						<?php faruk_the_icon( 'message-circle', 'h-5 w-5' ); ?>
 					<?php endif; ?>
 					<?php echo esc_html( $c['cta_label'] ); ?>
