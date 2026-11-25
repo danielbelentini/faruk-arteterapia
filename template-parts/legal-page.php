@@ -19,13 +19,17 @@ get_header();
 
 <main id="main" class="flex-1">
 	<?php while ( have_posts() ) : the_post(); ?>
-		<section class="hero-offset bg-gradient-to-br from-sage-dark via-sage-dark to-terracota-dark pb-16 pt-[calc(var(--header-h)+4rem)] text-white md:pb-20 md:pt-[calc(var(--header-h)+6rem)]">
-			<div class="container-wide box-content px-6 md:px-12 lg:px-16">
-				<div class="mx-auto max-w-3xl">
+		<section class="hero-offset relative overflow-hidden bg-gradient-to-br from-sage-dark via-sage-dark to-terracota-dark pb-20 pt-32 text-white md:pb-28 md:pt-40">
+			<div class="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-laranja/10 blur-3xl"></div>
+			<div class="absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-terracota-light/10 blur-3xl"></div>
+			<div class="absolute right-10 top-32 h-24 w-24 rounded-full border border-white/10"></div>
+
+			<div class="container-wide relative z-10 px-6 md:px-12 lg:px-16">
+				<div class="max-w-3xl">
 					<span class="inline-block rounded-full bg-laranja/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-laranja-light ring-1 ring-laranja/30">
 						<?php esc_html_e( 'Documento legal', 'faruk-arteterapia' ); ?>
 					</span>
-					<h1 class="mt-5 text-4xl leading-tight md:text-5xl">
+					<h1 class="mt-5 font-serif text-5xl leading-tight md:text-6xl lg:text-7xl">
 						<?php the_title(); ?>
 					</h1>
 					<p class="mt-4 text-sm text-creme/70">
@@ -43,7 +47,7 @@ get_header();
 
 		<section class="section-padding">
 			<div class="container-wide">
-				<article class="mx-auto max-w-3xl">
+				<article class="max-w-3xl">
 					<?php if ( '' === trim( get_the_content() ) ) : ?>
 						<?php if ( current_user_can( 'edit_pages' ) ) : ?>
 							<p class="rounded-2xl bg-laranja/20 p-5 text-sm text-marrom/80">
