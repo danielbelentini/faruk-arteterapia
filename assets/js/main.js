@@ -183,109 +183,182 @@
 	} );
 
 	/* ------------------------------------------------------------
-	 * 5. Banner de cookies + Google Consent Mode v2 (LGPD)
+	 * 5. Aviso de cookies + modal de preferências (LGPD + Consent Mode v2)
 	 *
-	 * O estado padrão ("denied") e a restauração de quem já aceitou são
-	 * definidos no <head> (inc/helpers.php > faruk_gtm_head). Aqui:
-	 *   - mostra o banner se ainda não houve escolha;
-	 *   - "Aceitar": consent update -> granted, evento
-	 *     cookie_consent_granted no dataLayer, salva "granted";
-	 *   - "Apenas essenciais": mantém "denied" e salva "denied";
-	 *   - botão "Gerenciar cookies" (rodapé) reabre o banner.
+	 * O estado padrão ("denied"), a restauração da escolha e o bloqueio do
+	 * GTM ficam no <head> (inc/helpers.php > faruk_gtm_head), que expõe
+	 * window.farukConsent { get(), set(analytics) }. Aqui fica só a interface:
+	 *   - barra: "Aceitar" / "Recusar" (mesmo peso visual) se ainda não houve escolha;
+	 *   - modal: "Necessários" (sempre ativos) + "Análise" (liga/desliga) e
+	 *     "Salvar preferências"; abre pelo botão "Gerenciar cookies" (rodapé);
+	 *   - o GTM só carrega depois que "Análise" for autorizada.
 	 * ---------------------------------------------------------- */
 	safe( function () {
 		var banner = document.querySelector( '[data-cookie-banner]' );
+		var modal = document.querySelector( '[data-cookie-modal]' );
+		var consent = window.farukConsent;
 
-		if ( ! banner ) {
+		if ( ! banner || ! modal || ! consent ) {
 			return;
 		}
 
-		var STORAGE_KEY = 'faruk_cookie_consent';
+		var dialog = modal.querySelector( '[role="dialog"]' );
+		var toggle = modal.querySelector( '[data-cookie-analytics]' );
+		var stateLabel = modal.querySelector( '[data-cookie-analytics-state]' );
+		var lastFocus = null;
+		var modalTimer = null;
+		var bannerTimer = null;
 
-		function gtag() {
-			window.dataLayer.push( arguments );
-		}
-
-		function readChoice() {
-			try {
-				return window.localStorage.getItem( STORAGE_KEY );
-			} catch ( error ) {
-				return null;
-			}
-		}
-
-		function saveChoice( value ) {
-			try {
-				window.localStorage.setItem( STORAGE_KEY, value );
-			} catch ( error ) {
-				// Armazenamento bloqueado: a escolha vale só nesta página.
-			}
-		}
-
-		function consentState( value ) {
-			return {
-				ad_storage: value,
-				ad_user_data: value,
-				ad_personalization: value,
-				analytics_storage: value,
-			};
-		}
-
-		function showBanner( focus ) {
-			banner.hidden = false;
-
+		function nextFrames( callback ) {
 			// Dois quadros: o navegador registra o estado inicial antes da transição.
 			window.requestAnimationFrame( function () {
-				window.requestAnimationFrame( function () {
-					banner.setAttribute( 'data-open', 'true' );
+				window.requestAnimationFrame( callback );
+			} );
+		}
 
-					if ( focus ) {
-						var acceptButton = banner.querySelector( '[data-cookie-accept]' );
-
-						if ( acceptButton ) {
-							acceptButton.focus();
-						}
-					}
-				} );
+		function showBanner() {
+			window.clearTimeout( bannerTimer );
+			banner.hidden = false;
+			nextFrames( function () {
+				banner.setAttribute( 'data-open', 'true' );
 			} );
 		}
 
 		function hideBanner() {
 			banner.setAttribute( 'data-open', 'false' );
-
-			window.setTimeout( function () {
+			window.clearTimeout( bannerTimer );
+			bannerTimer = window.setTimeout( function () {
 				banner.hidden = true;
-			}, 500 );
+			}, 450 );
+		}
+
+		function syncToggleLabel() {
+			if ( stateLabel ) {
+				stateLabel.textContent = toggle.checked ? 'Ativado' : 'Desativado';
+			}
+		}
+
+		function focusables() {
+			return Array.prototype.slice
+				.call( dialog.querySelectorAll( 'a[href], button:not([disabled]), input:not([disabled])' ) )
+				.filter( function ( el ) {
+					return el.getClientRects().length > 0;
+				} );
+		}
+
+		function openModal( opener ) {
+			window.clearTimeout( modalTimer );
+			lastFocus = opener || document.activeElement;
+
+			var saved = consent.get();
+			toggle.checked = !! ( saved && saved.analytics );
+			syncToggleLabel();
+
+			modal.hidden = false;
+			document.documentElement.classList.add( 'fc-lock' );
+			nextFrames( function () {
+				modal.setAttribute( 'data-open', 'true' );
+				dialog.focus();
+			} );
+		}
+
+		function closeModal() {
+			if ( modal.hidden ) {
+				return;
+			}
+
+			modal.setAttribute( 'data-open', 'false' );
+			document.documentElement.classList.remove( 'fc-lock' );
+			window.clearTimeout( modalTimer );
+			modalTimer = window.setTimeout( function () {
+				modal.hidden = true;
+			}, 260 );
+
+			if ( lastFocus && document.contains( lastFocus ) && typeof lastFocus.focus === 'function' ) {
+				lastFocus.focus();
+			}
+		}
+
+		function choose( analytics ) {
+			consent.set( analytics );
+			hideBanner();
 		}
 
 		var accept = banner.querySelector( '[data-cookie-accept]' );
 		var decline = banner.querySelector( '[data-cookie-decline]' );
+		var save = modal.querySelector( '[data-cookie-save]' );
 
 		if ( accept ) {
 			accept.addEventListener( 'click', function () {
-				gtag( 'consent', 'update', consentState( 'granted' ) );
-				window.dataLayer.push( { event: 'cookie_consent_granted' } );
-				saveChoice( 'granted' );
-				hideBanner();
+				choose( true );
 			} );
 		}
 
 		if ( decline ) {
 			decline.addEventListener( 'click', function () {
-				gtag( 'consent', 'update', consentState( 'denied' ) );
-				saveChoice( 'denied' );
-				hideBanner();
+				choose( false );
 			} );
 		}
 
+		if ( save ) {
+			save.addEventListener( 'click', function () {
+				choose( toggle.checked );
+				closeModal();
+			} );
+		}
+
+		toggle.addEventListener( 'change', syncToggleLabel );
+
+		modal.querySelectorAll( '[data-cookie-close]' ).forEach( function ( el ) {
+			el.addEventListener( 'click', closeModal );
+		} );
+
 		document.querySelectorAll( '[data-cookie-settings]' ).forEach( function ( button ) {
 			button.addEventListener( 'click', function () {
-				showBanner( true );
+				openModal( button );
 			} );
 		} );
 
-		if ( readChoice() === null ) {
-			showBanner( false );
+		// Esc fecha o modal (sem salvar); Tab fica preso dentro dele.
+		document.addEventListener( 'keydown', function ( event ) {
+			if ( modal.hidden || modal.getAttribute( 'data-open' ) !== 'true' ) {
+				return;
+			}
+
+			if ( event.key === 'Escape' ) {
+				event.preventDefault();
+				closeModal();
+				return;
+			}
+
+			if ( event.key !== 'Tab' ) {
+				return;
+			}
+
+			var items = focusables();
+
+			if ( ! items.length ) {
+				return;
+			}
+
+			var first = items[ 0 ];
+			var last = items[ items.length - 1 ];
+			var active = document.activeElement;
+
+			if ( event.shiftKey && ( active === first || active === dialog ) ) {
+				event.preventDefault();
+				last.focus();
+			} else if ( ! event.shiftKey && active === last ) {
+				event.preventDefault();
+				first.focus();
+			} else if ( ! dialog.contains( active ) ) {
+				event.preventDefault();
+				first.focus();
+			}
+		} );
+
+		if ( consent.get() === null ) {
+			showBanner();
 		}
 	} );
 

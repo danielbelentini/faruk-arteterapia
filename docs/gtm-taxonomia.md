@@ -74,7 +74,7 @@ Basta incluir os atributos acima (ou a função `faruk_*_attrs`) no link. Não �
 
 ## Convenção de nomes
 
-- `section_name`: `header`, `hero`, `dual_entry`, `sobre`, `grupos`, `escolas_empresas`, `supervisao`, `contato`, `outros_formatos`, `cta_final`, `footer`, `floating_button`, `cookie_banner`.
+- `section_name`: `header`, `hero`, `dual_entry`, `sobre`, `grupos`, `escolas_empresas`, `supervisao`, `contato`, `outros_formatos`, `cta_final`, `footer`, `floating_button`, `cookie_banner`, `cookie_modal`.
 - `button_name`: `<local>_<função>`, em `snake_case`.
 - Menus: derivados do **destino** do link (não de IDs do WordPress, que mudam entre ambientes):
   `header_menu_<destino>`, `header_mobile_menu_<destino>`, `footer_menu_<destino>`. Ex.: `header_menu_sobre`, `header_mobile_menu_grupos_projetos_e_vivencias`. O destino `/` vira `home`; `/#sobre` vira `home_sobre`; destino externo usa o domínio.
@@ -82,9 +82,9 @@ Basta incluir os atributos acima (ou a função `faruk_*_attrs`) no link. Não �
 
 Lista completa de elementos: `docs/elementos-rastreados.md`.
 
-## Consentimento (Consent Mode v2) — fora deste padrão
+## Consentimento (Consent Mode v2)
 
-O banner de cookies, o `gtag('consent', …)` e o evento `cookie_consent_granted` **não foram alterados**. Eles não fazem parte dos três eventos do padrão e serão revisados depois, em uma etapa própria.
+O consentimento não faz parte dos três eventos do padrão, mas controla quando eles chegam ao GTM. Modelo básico: o GTM só é carregado depois que o visitante autoriza "Análise" (barra: Aceitar/Recusar; modal "Preferências de cookies" pelo rodapé). Sem autorização, nada é enviado ao GTM. O evento `cookie_consent_granted` é mantido e enviado uma vez ao autorizar. Os três eventos (`whatsapp_click`, `navigation_click`, `social_click`) e os cinco parâmetros não mudaram. Cliques anteriores à autorização são descartados do `dataLayer` antes do GTM carregar.
 
 ## Eventos da implementação anterior (removidos)
 

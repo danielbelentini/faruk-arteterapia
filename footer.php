@@ -123,7 +123,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<li><a href="<?php echo $cookies_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado em faruk_legal_url(). ?>" class="transition-colors hover:text-laranja"<?php echo faruk_link_attrs( $cookies_url, 'footer', 'footer_cookies_policy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado em faruk_atts_to_html(). ?>><?php esc_html_e( 'Política de Cookies', 'faruk-arteterapia' ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( faruk_cookie_banner_enabled() ) : ?>
-						<li><button type="button" class="transition-colors hover:text-laranja" data-cookie-settings><?php esc_html_e( 'Gerenciar cookies', 'faruk-arteterapia' ); ?></button></li>
+						<li><button type="button" class="transition-colors hover:text-laranja" aria-haspopup="dialog" data-cookie-settings><?php esc_html_e( 'Gerenciar cookies', 'faruk-arteterapia' ); ?></button></li>
 					<?php endif; ?>
 				</ul>
 				<p class="text-center text-xs text-creme/40">

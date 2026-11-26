@@ -1,0 +1,345 @@
+/*
+ * Aviso de cookies + modal de preferências.
+ * CSS próprio (não depende da compilação do Tailwind): editar este arquivo
+ * diretamente. Cores e fontes seguem os tokens do tema (tailwind.config.js).
+ */
+.fc-banner,
+.fc-modal {
+	--fc-creme: #fff5ea;
+	--fc-creme-dark: #f5d9bd;
+	--fc-ink: #2d2a26;
+	--fc-ink-soft: #4a453e;
+	--fc-accent: #a94a2a;
+	--fc-accent-dark: #7a3520;
+	font-family: Outfit, system-ui, sans-serif;
+	color: var(--fc-ink);
+	-webkit-font-smoothing: antialiased;
+}
+
+.fc-banner[hidden],
+.fc-modal[hidden] {
+	display: none;
+}
+
+/* Botão: UM estilo para "Aceitar" e "Recusar" (mesmo peso visual). */
+.fc-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	min-width: 104px;
+	padding: 0.7rem 1.5rem;
+	border: 1px solid var(--fc-accent);
+	border-radius: 0.5rem;
+	background: var(--fc-accent);
+	color: #fff;
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition: background-color 0.2s, border-color 0.2s;
+}
+
+.fc-btn:hover {
+	background: var(--fc-accent-dark);
+	border-color: var(--fc-accent-dark);
+}
+
+.fc-btn:focus-visible,
+.fc-link:focus-visible,
+.fc-modal__close:focus-visible {
+	outline: 3px solid var(--fc-ink);
+	outline-offset: 2px;
+}
+
+.fc-link {
+	color: var(--fc-accent-dark);
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	white-space: nowrap;
+}
+
+.fc-link:hover {
+	color: var(--fc-accent);
+}
+
+/* ---------- Barra ---------- */
+.fc-banner {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 55;
+	background: var(--fc-creme);
+	border-top: 1px solid var(--fc-creme-dark);
+	box-shadow: 0 -8px 30px rgba(45, 42, 38, 0.12);
+	transform: translateY(100%);
+	opacity: 0;
+	transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.fc-banner[data-open='true'] {
+	transform: translateY(0);
+	opacity: 1;
+}
+
+.fc-banner__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 1.25rem 1rem;
+}
+
+.fc-banner__title {
+	margin: 0 0 0.25rem;
+	font-family: 'Cormorant Garamond', Georgia, serif;
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.fc-banner__desc {
+	margin: 0;
+	color: var(--fc-ink-soft);
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+.fc-banner__actions {
+	display: flex;
+	gap: 0.75rem;
+}
+
+.fc-banner__actions .fc-btn {
+	flex: 1;
+}
+
+@media (min-width: 768px) {
+	.fc-banner__inner {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 1.25rem 2rem;
+	}
+
+	.fc-banner__actions {
+		flex-shrink: 0;
+	}
+
+	.fc-banner__actions .fc-btn {
+		flex: none;
+	}
+}
+
+/* ---------- Modal ---------- */
+.fc-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+	opacity: 0;
+	transition: opacity 0.25s ease;
+}
+
+.fc-modal[data-open='true'] {
+	opacity: 1;
+}
+
+.fc-modal__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(45, 42, 38, 0.65);
+}
+
+.fc-modal__dialog {
+	position: relative;
+	width: 100%;
+	max-width: 32.5rem;
+	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
+	overflow-y: auto;
+	padding: 1.5rem 1.25rem;
+	border-radius: 0.75rem;
+	background: var(--fc-creme);
+	box-shadow: 0 24px 60px rgba(45, 42, 38, 0.35);
+	transform: translateY(12px);
+	transition: transform 0.25s ease;
+}
+
+.fc-modal[data-open='true'] .fc-modal__dialog {
+	transform: translateY(0);
+}
+
+.fc-modal__dialog:focus {
+	outline: none;
+}
+
+.fc-modal__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.75rem;
+}
+
+.fc-modal__title {
+	margin: 0;
+	font-family: 'Cormorant Garamond', Georgia, serif;
+	font-size: 1.75rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.fc-modal__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	margin: -0.5rem -0.5rem 0 0;
+	border: 0;
+	border-radius: 9999px;
+	background: transparent;
+	color: var(--fc-ink);
+	cursor: pointer;
+}
+
+.fc-modal__close:hover {
+	background: var(--fc-creme-dark);
+}
+
+.fc-modal__intro {
+	margin: 0 0 1.25rem;
+	color: var(--fc-ink-soft);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+.fc-row {
+	padding: 1.25rem 0;
+	border-top: 1px solid var(--fc-creme-dark);
+}
+
+.fc-row__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.fc-row__title {
+	margin: 0;
+	font-family: 'Cormorant Garamond', Georgia, serif;
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.fc-row__status {
+	color: var(--fc-accent-dark);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.fc-row__desc {
+	margin: 0;
+	color: var(--fc-ink-soft);
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+/* Chave liga/desliga */
+.fc-switch {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	cursor: pointer;
+}
+
+.fc-switch__state {
+	color: var(--fc-accent-dark);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.fc-switch__input {
+	position: absolute;
+	right: 0;
+	width: 44px;
+	height: 24px;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.fc-switch__track {
+	position: relative;
+	flex-shrink: 0;
+	width: 44px;
+	height: 24px;
+	border-radius: 9999px;
+	background: #8c8479;
+	transition: background-color 0.2s;
+}
+
+.fc-switch__track::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 9999px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	transition: transform 0.2s;
+}
+
+.fc-switch__input:checked + .fc-switch__track {
+	background: var(--fc-accent);
+}
+
+.fc-switch__input:checked + .fc-switch__track::after {
+	transform: translateX(20px);
+}
+
+.fc-switch__input:focus-visible + .fc-switch__track {
+	outline: 3px solid var(--fc-ink);
+	outline-offset: 2px;
+}
+
+.fc-btn--save {
+	margin-top: 0.25rem;
+}
+
+@media (min-width: 640px) {
+	.fc-modal__dialog {
+		padding: 2rem;
+	}
+}
+
+html.fc-lock {
+	overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fc-banner,
+	.fc-modal,
+	.fc-modal__dialog,
+	.fc-switch__track,
+	.fc-switch__track::after,
+	.fc-btn {
+		transition: none;
+	}
+}

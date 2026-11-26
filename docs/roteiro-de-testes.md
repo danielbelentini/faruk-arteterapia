@@ -27,8 +27,8 @@ O código foi escrito sem execução em WordPress (não havia PHP no ambiente de
 - [ ] Com o ID do GTM preenchido, o contêiner carrega (aba Rede do navegador).
 - [ ] Console do navegador: `dataLayer` mostra `gtag('consent','default', ... 'denied')`.
 - [ ] Cliques enviam o evento certo (`whatsapp_click`, `navigation_click`, `social_click`) com os 5 parâmetros (veja `docs/gtm-taxonomia.md`); âncora da mesma página, `mailto:` e `tel:` não geram evento.
-- [ ] Banner aparece na primeira visita; "Aceitar" envia `cookie_consent_granted`; recarregar não mostra o banner de novo.
-- [ ] "Apenas essenciais" mantém `denied`; "Gerenciar cookies" no rodapé reabre o banner.
+- [ ] Primeira visita: a barra aparece com **Aceitar** e **Recusar** de mesmo peso visual e a aba Rede não mostra requisição ao GTM. "Aceitar" carrega o GTM e envia `cookie_consent_granted`; recarregar não mostra a barra e o GTM carrega sozinho.
+- [ ] "Recusar" não carrega o GTM e a escolha é lembrada. "Gerenciar cookies" no rodapé abre o modal (Análise desligada por padrão); Esc, X e clique fora fecham sem salvar; ligar e salvar carrega o GTM; desligar e salvar volta a `denied` e apaga `_ga`/`_ga_*`.
 - [ ] GTM Preview (modo de visualização) confirma os acionadores.
 
 ## E. Acessibilidade e desempenho

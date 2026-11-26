@@ -23,74 +23,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function faruk_option( string $key, string $default = '' ): string {
-	$value = null;
-
 	if ( function_exists( 'carbon_get_theme_option' ) ) {
 		$value = carbon_get_theme_option( $key );
-	}
 
-	// Plano B: lê direto da tabela de opções (o Carbon Fields grava com "_" na frente).
-	if ( ! is_scalar( $value ) || '' === trim( (string) $value ) ) {
-		$value = get_option( '_' . $key, '' );
-	}
-
-	if ( is_scalar( $value ) && '' !== trim( (string) $value ) ) {
-		return trim( (string) $value );
+		if ( is_string( $value ) && '' !== trim( $value ) ) {
+			return trim( $value );
+		}
 	}
 
 	return $default;
 }
-
-/**
- * Formata uma data em português do Brasil (ex.: "25 de novembro de 2026"),
- * independentemente do idioma configurado no WordPress.
- *
- * @param int|null $timestamp Timestamp Unix. Padrão: agora.
- */
-function faruk_date_ptbr( ?int $timestamp = null ): string {
-	$meses = array(
-		1  => 'janeiro',
-		2  => 'fevereiro',
-		3  => 'março',
-		4  => 'abril',
-		5  => 'maio',
-		6  => 'junho',
-		7  => 'julho',
-		8  => 'agosto',
-		9  => 'setembro',
-		10 => 'outubro',
-		11 => 'novembro',
-		12 => 'dezembro',
-	);
-
-	$timestamp = $timestamp ?? time();
-
-	return sprintf(
-		'%d de %s de %d',
-		(int) wp_date( 'j', $timestamp ),
-		$meses[ (int) wp_date( 'n', $timestamp ) ],
-		(int) wp_date( 'Y', $timestamp )
-	);
-}
-
-/**
- * Limpa caches de página (LiteSpeed, WP Rocket, W3TC, WP Super Cache) ao salvar
- * o painel "Configurações do site", para o rodapé refletir o novo valor.
- */
-function faruk_purge_cache_on_options_save(): void {
-	do_action( 'litespeed_purge_all' );
-
-	if ( function_exists( 'rocket_clean_domain' ) ) {
-		rocket_clean_domain();
-	}
-	if ( function_exists( 'w3tc_flush_all' ) ) {
-		w3tc_flush_all();
-	}
-	if ( function_exists( 'wp_cache_clear_cache' ) ) {
-		wp_cache_clear_cache();
-	}
-}
-add_action( 'carbon_fields_theme_options_container_saved', 'faruk_purge_cache_on_options_save' );
 
 /**
  * URL do WhatsApp. O padrão é um placeholder (igual ao protótipo).
@@ -223,12 +165,26 @@ function faruk_gtm_id(): string {
 }
 
 /**
- * <head>: inicializa o dataLayer (sempre) e carrega o GTM (se houver ID).
+ * <head>: inicializa o dataLayer, define o Consent Mode v2 e controla o carregamento do GTM.
+ *
+ * Modelo "básico" do Consent Mode: com o banner de cookies ativo, o GTM NÃO é
+ * carregado enquanto o visitante não autorizar a categoria "Análise". Sem
+ * autorização, nenhuma requisição é feita ao Google. Quem já autorizou volta
+ * com o consentimento restaurado e o GTM carrega logo no <head>.
+ *
+ * Com o banner desativado no painel (outro mecanismo de consentimento cuida
+ * disso), o GTM carrega normalmente, como antes.
+ *
+ * Expõe window.farukConsent { gated, get(), set(analytics) }, usada pelo
+ * banner/modal (assets/js/main.js, módulo 5). A escolha fica em
+ * localStorage "faruk_cookie_consent" (JSON {analytics, v, ts}); os valores
+ * antigos "granted"/"denied" continuam sendo lidos.
  */
 function faruk_gtm_head(): void {
-	$id = faruk_gtm_id();
+	$id    = faruk_gtm_id();
+	$gated = faruk_cookie_banner_enabled();
 	?>
-	<?php // Google Consent Mode v2: tudo negado até o visitante aceitar (ver cookie-banner.php e main.js). ?>
+	<?php // Google Consent Mode v2: tudo negado até o visitante autorizar (ver cookie-banner.php e main.js). ?>
 	<script>
 	window.dataLayer = window.dataLayer || [];
 	function gtag(){dataLayer.push(arguments);}
@@ -237,23 +193,114 @@ function faruk_gtm_head(): void {
 		'ad_user_data': 'denied',
 		'ad_personalization': 'denied',
 		'analytics_storage': 'denied',
+		'functionality_storage': 'denied',
+		'personalization_storage': 'denied',
+		'security_storage': 'granted',
 		'wait_for_update': 500
 	});
-	try {
-		// Quem já aceitou em outra visita volta com o consentimento restaurado, antes do GTM carregar.
-		if (window.localStorage.getItem('faruk_cookie_consent') === 'granted') {
-			gtag('consent', 'update', {
-				'ad_storage': 'granted',
-				'ad_user_data': 'granted',
-				'ad_personalization': 'granted',
-				'analytics_storage': 'granted'
+	(function () {
+		var STORAGE_KEY = 'faruk_cookie_consent';
+		var GTM_ID = <?php echo wp_json_encode( $id ); ?>;
+		var GATED = <?php echo $gated ? 'true' : 'false'; ?>;
+		var gtmLoaded = false;
+
+		function read() {
+			var raw = null;
+			try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+			if (raw === 'granted') { return { analytics: true }; }
+			if (raw === 'denied') { return { analytics: false }; }
+			if (!raw) { return null; }
+			try {
+				var data = JSON.parse(raw);
+				if (data && typeof data.analytics === 'boolean') { return { analytics: data.analytics }; }
+			} catch (e) {}
+			return null;
+		}
+
+		function write(analytics) {
+			try {
+				window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics: analytics, v: 1, ts: Date.now() }));
+			} catch (e) {
+				// Armazenamento bloqueado: a escolha vale só nesta página.
+			}
+		}
+
+		function update(analytics) {
+			// Sem categoria de marketing: ad_* permanecem sempre "denied".
+			gtag('consent', 'update', { 'analytics_storage': analytics ? 'granted' : 'denied' });
+		}
+
+		// Descarta eventos de interação registrados ANTES da autorização, para o GTM não reprocessá-los ao carregar.
+		function purgePreConsentEvents() {
+			var layer = window.dataLayer;
+			for (var i = layer.length - 1; i >= 0; i--) {
+				var item = layer[i];
+				if (item && typeof item === 'object' && !Array.isArray(item) && typeof item.event === 'string' && item.event.indexOf('gtm.') !== 0) {
+					layer.splice(i, 1);
+				}
+			}
+		}
+
+		function loadGtm() {
+			if (!GTM_ID || gtmLoaded) { return; }
+			gtmLoaded = true;
+			(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',GTM_ID);
+		}
+
+		// Ao revogar, apaga os cookies do Google Analytics já gravados neste domínio.
+		function clearAnalyticsCookies() {
+			var names = [];
+			document.cookie.split(';').forEach(function (part) {
+				var name = part.split('=')[0].replace(/^\s+/, '');
+				if (name === '_ga' || name === '_gid' || name.indexOf('_ga_') === 0 || name.indexOf('_gat') === 0) { names.push(name); }
+			});
+			var parts = window.location.hostname.split('.');
+			var domains = [''];
+			for (var i = 0; i < parts.length - 1; i++) {
+				var d = parts.slice(i).join('.');
+				domains.push('domain=' + d, 'domain=.' + d);
+			}
+			names.forEach(function (name) {
+				domains.forEach(function (domain) {
+					document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (domain ? '; ' + domain : '');
+				});
 			});
 		}
-	} catch (e) {}
+
+		window.farukConsent = {
+			gated: GATED,
+			get: read,
+			set: function (analytics) {
+				var previous = read();
+				write(analytics);
+				update(analytics);
+
+				if (analytics) {
+					if (!gtmLoaded) { purgePreConsentEvents(); }
+					loadGtm();
+					if (!previous || !previous.analytics) {
+						window.dataLayer.push({ event: 'cookie_consent_granted' });
+					}
+				} else {
+					clearAnalyticsCookies();
+				}
+			}
+		};
+
+		if (!GATED) {
+			// Banner desativado no painel: o GTM carrega sempre (comportamento anterior).
+			loadGtm();
+			return;
+		}
+
+		var saved = read();
+		if (saved && saved.analytics) {
+			// Quem já autorizou volta com o consentimento restaurado antes de o GTM carregar.
+			update(true);
+			loadGtm();
+		}
+	})();
 	</script>
-	<?php if ( $id ) : ?>
-	<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','<?php echo esc_js( $id ); ?>');</script>
-	<?php endif; ?>
 	<?php
 }
 add_action( 'wp_head', 'faruk_gtm_head', 1 );
@@ -264,7 +311,8 @@ add_action( 'wp_head', 'faruk_gtm_head', 1 );
 function faruk_gtm_body(): void {
 	$id = faruk_gtm_id();
 
-	if ( ! $id ) {
+	// Com o banner ativo, quem está sem JavaScript não consegue autorizar: o GTM não é carregado.
+	if ( ! $id || faruk_cookie_banner_enabled() ) {
 		return;
 	}
 	?>

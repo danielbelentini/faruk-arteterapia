@@ -15,7 +15,7 @@ Tema WordPress sob medida para o site de **Faruk, Arteterapeuta e Analista Jungu
 | Carrosséis | Swiper.js local | `assets/vendor/swiper/`, carregado só onde há o bloco |
 | Fontes | `.woff2` hospedadas no tema | Cormorant Garamond e Outfit (sem Google Fonts) |
 | Rastreamento | dataLayer (padrão D.R.A.) + GTM | `assets/js/tracking.js`, `inc/tracking.php`; taxonomia em `docs/gtm-taxonomia.md` |
-| Privacidade | Banner de cookies + Google Consent Mode v2 | LGPD; padrão "negado" até o aceite |
+| Privacidade | Barra de cookies + modal de preferências + Google Consent Mode v2 | LGPD; o GTM só carrega depois que o visitante autoriza "Análise" |
 
 Princípios: leve (JavaScript global mínimo), acessível (foco visível, `aria-*`, "reduzir movimento") e editável (todo texto dos blocos é editável no Gutenberg; campos vazios usam textos provisórios).
 
@@ -34,7 +34,8 @@ faruk-arteterapia/
 ├── package.json / composer.json
 ├── assets/
 │   ├── css/input.css         Fonte do Tailwind  →  main.css (gerado)
-│   ├── js/main.js            JS global (menu, FAQ, consentimento)
+│   ├── js/main.js            JS global (menu, FAQ, barra e modal de cookies)
+│   ├── css/cookie-consent.css Estilo da barra e do modal de cookies (escrito à mão, não depende do Tailwind)
 │   ├── js/tracking.js        Rastreamento: único listener de cliques (dataLayer)
 │   ├── js/hero-carousel.js   Carrossel do Hero (só onde há o bloco)
 │   ├── js/testimonials-carousel.js
@@ -117,7 +118,7 @@ O site usa **três eventos** — `whatsapp_click`, `navigation_click` e `social_
 
 ### Privacidade (inalterado)
 
-- Estado padrão do Consent Mode v2: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied`. O aceite no banner atualiza para `granted` e envia `cookie_consent_granted`. Essa parte **não faz parte** do padrão de rastreamento e será revisada em etapa própria.
+- **Consentimento (Consent Mode v2, modelo básico):** a barra de cookies tem dois botões de mesmo peso, **Aceitar** e **Recusar**. O modal **Preferências de cookies** abre pelo link "Gerenciar cookies" do rodapé e tem *Necessários* (sempre ativos) e *Análise* (desligada por padrão). O **GTM só é carregado depois que "Análise" é autorizada**; sem escolha ou com "Recusar", nenhuma requisição ao GTM/Google é feita. Estado padrão: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied`; ao autorizar, só `analytics_storage` vira `granted` (as de publicidade ficam sempre `denied`) e é enviado `cookie_consent_granted`. Ao revogar, o consentimento volta a `denied` e os cookies `_ga`/`_ga_*` são apagados. A escolha fica em `localStorage` (`faruk_cookie_consent`); o valor antigo `granted`/`denied` continua sendo lido. Com "Desativar o banner de cookies" marcado, o GTM carrega direto (sem barra nem bloqueio). Com o banner ativo, o `<noscript>` do GTM não é impresso (sem JavaScript não há como consentir). Atualize o texto da página **Política de Cookies** no editor do WordPress para refletir as categorias *Necessários* e *Análise*.
 - O banner é exibido por JavaScript (compatível com cache de página).
 
 ### Favicons e imagem de compartilhamento

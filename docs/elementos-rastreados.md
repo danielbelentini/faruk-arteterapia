@@ -36,6 +36,8 @@ Gerado a partir dos **templates reais do tema**, renderizados com os blocos padr
 | todas as páginas | `whatsapp_click` | `floating_button` | `floating_whatsapp` | Falar pelo WhatsApp *(aria-label)* |
 | todas as páginas | `navigation_click` | `cookie_banner` | `cookie_banner_privacy_policy` | Política de Privacidade |
 | todas as páginas | `navigation_click` | `cookie_banner` | `cookie_banner_cookies_policy` | Política de Cookies |
+| todas as páginas (modal aberto) | `navigation_click` | `cookie_modal` | `cookie_modal_privacy_policy` | Política de Privacidade |
+| todas as páginas (modal aberto) | `navigation_click` | `cookie_modal` | `cookie_modal_cookies_policy` | Política de Cookies |
 
 ## Elementos específicos de página/bloco
 
@@ -71,7 +73,7 @@ Gerado a partir dos **templates reais do tema**, renderizados com os blocos padr
 
 - Âncoras da mesma página (Navegação por Âncoras: `#grupos`, `#escolas-empresas`, `#supervisao`) e botão de destino igual à página atual.
 - `mailto:` (e-mail do rodapé) e `tel:` (telefone e CVV 188).
-- Botões de interface: abrir/fechar menu, FAQ, "Gerenciar cookies", Aceitar/Recusar cookies, "Voltar ao topo", setas e pontos dos carrosséis.
+- Botões de interface: abrir/fechar menu, FAQ, "Gerenciar cookies", Aceitar/Recusar cookies, chave Análise e "Salvar preferências" do modal, "Voltar ao topo", setas e pontos dos carrosséis.
 - Links externos sem marcação (por exemplo, links inseridos manualmente em textos).
 - Logo do rodapé (não é um link).
 

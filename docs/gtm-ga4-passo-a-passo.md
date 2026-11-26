@@ -70,9 +70,9 @@ Dica: crie a primeira tag completa e use **Duplicar** nas outras duas, trocando 
 
 ### 1.5 Consentimento (Consent Mode v2)
 
-O site já define o Consent Mode v2 no `<head>` (`ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied` até o aceite) e envia `cookie_consent_granted` ao aceitar. **Essa parte não faz parte do padrão de eventos e será revisada em etapa própria.** Até lá, lembre-se:
+O site define o Consent Mode v2 no `<head>` (`ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` = `denied`) e usa o **modelo básico**: o contêiner do GTM **só é carregado depois que o visitante autoriza "Análise"** (botão Aceitar ou chave Análise no modal). Ao autorizar, o site envia `consent update` (`analytics_storage` = `granted`) e o evento `cookie_consent_granted`. Cliques feitos antes da autorização não são enviados ao GTM. Lembre-se:
 
-- No Preview, o painel **Consent** mostra o estado de cada evento. Se o visitante não aceitou, a tag do GA4 pode não enviar dados completos ou usar ping sem cookies. Para testar, **aceite os cookies** no banner antes de clicar nos botões.
+- No Preview, o painel **Consent** mostra o estado de cada evento. Se o visitante não aceitou, a tag do GA4 pode não enviar dados completos ou usar ping sem cookies. Como o GTM só carrega após a autorização, o Preview **só conecta depois que você aceitar os cookies** (ou abrir o modal pelo rodapé, ligar "Análise" e salvar). Para repetir o teste do zero, apague a chave `faruk_cookie_consent` do armazenamento local do navegador.
 - ⚠ conferir na tela: **Administrador → Configurações do contêiner → Ativar visão geral do consentimento** e a aba **Consentimento** de cada tag (o padrão para tags do Google é já exigir `analytics_storage`).
 
 ### 1.6 Instalar o GTM no site (somente com o ambiente de homologação publicado)
@@ -86,7 +86,7 @@ Não instale plugins nem insira o snippet em outro lugar.
 ### 1.7 Testar no Preview
 
 1. No GTM, clique em **Visualizar**, informe a URL do ambiente de homologação e conecte.
-2. Aceite os cookies no banner.
+2. Aceite os cookies na barra (o GTM só carrega depois disso).
 3. Clique em: WhatsApp do cabeçalho, um item do menu, o Instagram do rodapé, o botão flutuante e um botão de Grupos.
 4. No painel de resumo, confirme, para cada clique, **um** evento (`whatsapp_click`, `navigation_click` ou `social_click`) e, na aba **Variáveis**, os cinco valores corretos. Na aba **Tags**, confirme **uma** tag disparada.
 

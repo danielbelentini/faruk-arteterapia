@@ -83,6 +83,24 @@ function faruk_enqueue_assets(): void {
 add_action( 'wp_enqueue_scripts', 'faruk_enqueue_assets' );
 
 /**
+ * Estilos do aviso de cookies e do modal de preferências (CSS próprio, sem Tailwind).
+ * Só carrega se o banner estiver ativo no painel.
+ */
+function faruk_enqueue_cookie_consent_style(): void {
+	if ( ! faruk_cookie_banner_enabled() ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'faruk-cookie-consent',
+		FARUK_URI . '/assets/css/cookie-consent.css',
+		array( 'faruk-main' ),
+		faruk_asset_version( '/assets/css/cookie-consent.css' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'faruk_enqueue_cookie_consent_style', 11 );
+
+/**
  * Swiper (arquivos locais em assets/vendor/swiper/) e script do carrossel do Hero.
  *
  * Os handles são apenas REGISTRADOS aqui; só são carregados nas páginas que

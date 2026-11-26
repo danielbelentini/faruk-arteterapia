@@ -16,13 +16,13 @@
 5. Use o **Modo de visualização** do GTM para testar cada clique antes de publicar o contêiner.
 
 ## 3. Consent Mode v2 no GTM
-O tema já define o estado padrão `denied` e atualiza para `granted` quando o visitante aceita.
+O tema define o estado padrão `denied` e só carrega o GTM depois que o visitante autoriza "Análise" (modelo básico); ao autorizar, atualiza `analytics_storage` para `granted`.
 
 1. No GTM: **Administrador → Configurações do contêiner →** marque **Ativar visão geral do consentimento**.
 2. Abra a tag do **Google Analytics 4 (configuração)** → *Configurações de consentimento* → exija `analytics_storage`.
 3. Tags de publicidade (se houver): exija `ad_storage`, `ad_user_data` e `ad_personalization`.
-4. No Modo de visualização: antes do aceite, as tags protegidas **não devem disparar**; depois do aceite (evento `cookie_consent_granted`), devem disparar.
-5. Teste também o caminho "Apenas essenciais" (nada de medição) e a reabertura pelo link **Gerenciar cookies** no rodapé.
+4. Antes do aceite, a aba Rede do navegador **não deve mostrar nenhuma requisição ao GTM**. Depois do aceite, o GTM carrega e as tags disparam (evento `cookie_consent_granted`). O Modo de visualização só conecta após o aceite.
+5. Teste também "Recusar" (nenhuma requisição ao GTM) e o modal pelo link **Gerenciar cookies** no rodapé: ligar Análise e salvar carrega o GTM; desligar e salvar revoga e apaga `_ga`/`_ga_*`.
 
 ## 4. Conteúdo jurídico (LGPD)
 O tema **não traz texto jurídico pronto**.
