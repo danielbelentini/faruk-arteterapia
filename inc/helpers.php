@@ -582,3 +582,32 @@ function faruk_section_bg_class( array $fields, string $default = 'default' ): s
 
 	return '';
 }
+
+/**
+ * Formata um timestamp como data em português do Brasil
+ * (ex.: "26 de novembro de 2026"), independente do idioma do WordPress.
+ *
+ * @param int $timestamp Timestamp Unix (UTC).
+ */
+function faruk_date_ptbr( int $timestamp ): string {
+	$meses = array(
+		1  => 'janeiro',
+		2  => 'fevereiro',
+		3  => 'março',
+		4  => 'abril',
+		5  => 'maio',
+		6  => 'junho',
+		7  => 'julho',
+		8  => 'agosto',
+		9  => 'setembro',
+		10 => 'outubro',
+		11 => 'novembro',
+		12 => 'dezembro',
+	);
+
+	$dia = (int) wp_date( 'j', $timestamp );
+	$mes = (int) wp_date( 'n', $timestamp );
+	$ano = wp_date( 'Y', $timestamp );
+
+	return sprintf( '%d de %s de %s', $dia, $meses[ $mes ], $ano );
+}

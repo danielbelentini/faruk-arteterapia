@@ -24,7 +24,7 @@ get_header();
 			<div class="absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-terracota-light/10 blur-3xl"></div>
 			<div class="absolute right-10 top-32 h-24 w-24 rounded-full border border-white/10"></div>
 
-			<div class="container-wide relative z-10 px-6 md:px-12 lg:px-16">
+			<div class="relative z-10 mx-auto box-content max-w-8xl px-6 md:px-12 lg:px-16">
 				<div class="max-w-3xl">
 					<span class="inline-block rounded-full bg-laranja/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-laranja-light ring-1 ring-laranja/30">
 						<?php esc_html_e( 'Documento legal', 'faruk-arteterapia' ); ?>
@@ -45,9 +45,9 @@ get_header();
 			</div>
 		</section>
 
-		<section class="section-padding">
-			<div class="container-wide">
-				<article class="max-w-3xl">
+		<section class="py-8 lg:py-10">
+			<div class="mx-auto box-content max-w-8xl px-6 md:px-12 lg:px-16 mb-40">
+				<article>
 					<?php if ( '' === trim( get_the_content() ) ) : ?>
 						<?php if ( current_user_can( 'edit_pages' ) ) : ?>
 							<p class="rounded-2xl bg-laranja/20 p-5 text-sm text-marrom/80">
